@@ -1,0 +1,223 @@
+﻿@model POS_CAFFENIO.ViewModels.VentaViewModel
+
+@{
+    ViewData["Title"] = "Punto de Venta Caffenio";
+}
+
+<style>
+    .pos-container {
+        display: flex;
+        gap: 10px;
+        height: calc(100vh - 80px); /* Ajusta a la altura de la pantalla */
+    }
+
+    .pos-menu-productos {
+        flex: 2;
+        overflow-y: auto;
+        padding: 10px;
+        background-color: #f8f8f8;
+    }
+
+    .pos-canasta {
+        flex: 1.5;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        border-left: 1px solid #ccc;
+    }
+
+    .pos-cobro {
+        flex: 1;
+        padding: 10px;
+        background-color: #eee;
+    }
+
+    .btn-producto {
+        /* Estilos de botones grandes y táctiles */
+        width: 100%;
+        margin-bottom: 5px;
+        padding: 15px;
+        background-color: #795548; /* Color café */
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+</style>
+
+<div class="pos-container">
+
+    <div class="pos-menu-productos">
+        <h1>Menú Caffenio</h1>
+
+        @foreach (var categoria in Model.CategoriasConProductos)
+        {
+            <h3>@categoria.Nombre</h3>
+            <div class="categoria-productos">
+                @* Bucle interno para mostrar los productos de la categoría *@
+                @foreach (var producto in categoria.Productos)
+                {
+                    <button class="btn-producto" data-id="@producto.ProductoId" onclick="agregarAlCarrito(@producto.ProductoId)">
+                        @producto.Nombre (@producto.PrecioBase.ToString("C"))
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="pos-canasta">
+        <h2>Pedido:</h2>
+        <div id="carrito-actual">
+            <p>Aún no hay productos.</p>
+        </div>
+    </div>
+
+    <div class="pos-cobro">
+        <h2>Resumen:</h2>
+        <p>Subtotal: <span id="subtotal">$0.00</span></p>
+        <p>Impuestos: <span id="impuestos">$0.00</span></p>
+        <h3>TOTAL: <span id="total">@Model.TotalVenta.ToString("C")</span></h3>
+        <button class="btn-producto" style="background-color: #4CAF50;" onclick="iniciarCobro()">PAGAR</button>
+        <button class="btn-producto" style="background-color: #F44336;" onclick="cancelarVenta()">CANCELAR</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function agregarAlCarrito(productoId) {
+
+            // Muestra un indicador de carga en el carrito
+            $('#carrito-actual').html('<p class="text-info">Agregando producto...</p>');
+
+            // Llama a la acción AgregarItem del VentasController
+            $.ajax({
+                url: '@Url.Action("AgregarItem", "Ventas")',
+                type: 'POST',
+                data: { productoId: productoId }, // Envía el ID del producto al controlador
+
+                success: function (data) {
+                    // Si es exitoso, actualiza el div del carrito con el contenido devuelto por el ParcialView
+                    console.log("AJAX exitoso, carrito actualizado.");
+                    $('#carrito-actual').html(data);
+                },
+
+                error: function (xhr, status, error) {
+                    // Si hay un error, lo muestra
+                    console.error('Error AJAX:', status, error);
+                    $('#carrito-actual').html('<p class="text-danger">Error al agregar producto.</p>');
+                }
+            });
+        }
+
+        function iniciarCobro() {
+            console.log("Iniciar proceso de cobro.");
+            // Lógica para mostrar la ventana de cobro/métodos de pago
+        }
+
+        function cancelarVenta() {
+            // Implementar AJAX para limpiar la sesión del carrito
+            console.log("Venta cancelada.");
+        }
+
+        function removerItem(productoId) {
+            // un confirm para que el usuario confirme la eliminación
+            if (!confirm("¿Deseas remover o disminuir la cantidad de este producto?")) {
+                return;
+            }
+
+            $('#carrito-actual').html('<p class="text-warning">Removiendo producto...</p>');
+
+            $.ajax({
+                url: '@Url.Action("RemoverItem", "Ventas")', 
+                type: 'POST',
+                data: { productoId: productoId },
+
+                success: function (data) {
+                    console.log("Item removido/disminuido con éxito.");
+                    // Actualiza el carrito con el contenido del PartialView
+                    $('#carrito-actual').html(data);
+                },
+
+                error: function (xhr, status, error) {
+                    console.error('Error al remover item:', error);
+                    $('#carrito-actual').html('<p class="text-danger">Error al remover ítem.</p>');
+                }
+            });
+        }
+
+        function iniciarCobro() {
+            var totalVenta = $('#total').text(); // Lee el total actual de la columna Resumen
+
+            // Confirma la acción y muestra el total al usuario
+            if (confirm("¿Confirmar el pago por " + totalVenta + "? La venta se registrará.")) {
+
+                 // Llamada AJAX a la acción que guarda la venta en la BD
+                 $.ajax({
+                    url: '@Url.Action("ProcesarVenta", "Ventas")',
+                    type: 'POST',
+                    success: function (data) {
+                        // Si el controlador devuelve éxito, notifica y refresca.
+                        alert("Venta registrada con éxito. ID de Venta: " + data.ventaId);
+
+                        // Redirige al Index, lo que refresca el POS y carga el carrito vacío
+                        window.location.href = '@Url.Action("Index", "Ventas")';
+                    },
+                    error: function (e) {
+                        console.error("Error al procesar la venta:", e);
+                        alert("¡ERROR! No se pudo registrar la venta. Verifique la consola.");
+                    }
+                });
+            }
+        }
+
+        // implementacion de la cancelación
+        function cancelarVenta() {
+            if (confirm("¿Está seguro de que desea CANCELAR y vaciar el carrito?")) {
+                // Redirige al Index, lo que recarga la página y el carrito estará vacío
+                window.location.href = '@Url.Action("Index", "Ventas")';
+            }
+        }
+
+        function cancelarVenta() {
+            if (confirm("¿Está seguro de que desea CANCELAR y vaciar el carrito?")) {
+
+                // Muestra un mensaje de limpieza
+                $('#carrito-actual').html('<p class="text-danger">Cancelando venta...</p>');
+
+                // Llamada AJAX a la acción que limpia la sesión del carrito
+                 $.ajax({
+                    url: '@Url.Action("LimpiarCarrito", "Ventas")',
+                    type: 'POST',
+                    success: function (data) {
+                        // Si es exitoso, redirige al Index, lo que recarga el POS limpio
+                        window.location.href = '@Url.Action("Index", "Ventas")';
+                    },
+                    error: function (e) {
+                        console.error("Error al cancelar la venta:", e);
+                        alert("¡ERROR! No se pudo limpiar el carrito. Refresque la página manualmente.");
+                    }
+                });
+            }
+        }
+
+        function iniciarCobro() {
+            if (confirm("¿Confirmar el pago...?")) {
+                 $.ajax({
+                    url: '@Url.Action("ProcesarVenta", "Ventas")',
+                    type: 'POST',
+                    success: function (data) {
+                        if (data.success) {
+                            // Redirige usando la URL devuelta por el controlador (VerTicket)
+                            window.location.href = data.redirectUrl;
+                        } else {
+                            alert("Error: " + data.message);
+                        }
+                    },
+                    error: function (e) {
+                        console.error("Error al procesar la venta:", e);
+                        alert("¡ERROR! No se pudo registrar la venta.");
+                    }
+                });
+            }
+        }
+    </script>
+}

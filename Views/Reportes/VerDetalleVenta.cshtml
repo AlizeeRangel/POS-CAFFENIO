@@ -1,0 +1,54 @@
+﻿@model POS_CAFFENIO.Models.Venta
+
+@{
+    ViewData["Title"] = "Ticket de Venta";
+    
+    decimal ivaRate = 0.16m;
+    decimal subtotal = Model.Total / (1 + ivaRate);
+    decimal impuestos = Model.Total - subtotal;
+}
+
+<div class="container text-center mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4" style="border: 1px solid #ccc; padding: 20px;">
+            <h4 class="mb-4">POS CAFFENIO</h4>
+
+            <p class="text-start"><strong>Ticket No:</strong> @Model.Id</p>
+            <p class="text-start"><strong>Fecha:</strong> @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+            <p class="text-start"><strong>Cajero:</strong> @(Model.Usuario?.Nombre ?? "N/A")</p>
+            <hr />
+
+            <table class="table table-sm table-borderless">
+                <thead>
+                    <tr>
+                        <th class="text-start">Producto</th>
+                        <th class="text-center">Cant.</th>
+                        <th class="text-end">Precio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var detalle in Model.DetallesVenta)
+                    {
+                        <tr>
+                            <td class="text-start">@detalle.Producto.Nombre</td>
+                            <td class="text-center">@detalle.Cantidad</td>
+                            <td class="text-end">@detalle.Subtotal.ToString("C2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <hr />
+
+            <div class="text-end">
+                <p>Subtotal: @subtotal.ToString("C2")</p>
+                <p>Impuestos: @impuestos.ToString("C2")</p>
+                <h5>TOTAL: @Model.Total.ToString("C2")</h5>
+            </div>
+
+            <hr />
+            <p class="mt-3">¡Gracias por su compra!</p>
+
+            <a href="@Url.Action("Index", "Ventas")" class="btn btn-success mt-3">Nueva Venta</a>
+        </div>
+    </div>
+</div>

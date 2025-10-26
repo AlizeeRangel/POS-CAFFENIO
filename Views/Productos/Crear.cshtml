@@ -1,0 +1,48 @@
+﻿@model POS_CAFFENIO.Models.Producto
+
+@{
+    ViewData["Title"] = "Crear Nuevo Producto";
+}
+
+<h1>Crear Producto</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Crear">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Nombre" class="control-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PrecioBase" class="control-label"></label>
+                <input asp-for="PrecioBase" class="form-control" />
+                <span asp-validation-for="PrecioBase" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CategoriaId" class="control-label">Categoría</label>
+                <select asp-for="CategoriaId" class="form-control"
+                        asp-items="@(new SelectList(ViewBag.CategoriaId, "CategoriaId", "Nombre"))">
+                    <option value="">-- Seleccionar Categoría --</option>
+                </select>
+                <span asp-validation-for="CategoriaId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="Disponible" /> @Html.DisplayNameFor(model => model.Disponible)
+                </label>
+            </div>
+
+            <div class="form-group mt-3">
+                <input type="submit" value="Crear" class="btn btn-success" />
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

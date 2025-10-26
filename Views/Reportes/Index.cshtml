@@ -1,0 +1,35 @@
+﻿@model IEnumerable<POS_CAFFENIO.Models.Venta>
+
+@{
+    ViewData["Title"] = "Historial de Ventas";
+}
+
+<h1>Historial de Ventas</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr class="@(item.Anulada ? "table-danger" : "")">
+                <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                <td>
+                    @(item.Anulada ? "ANULADA" : "Completada")
+                </td>
+                <td>
+                    <a asp-action="VerDetalleVenta" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Ver Detalle</a>
+
+                    @if (!item.Anulada)
+                    {
+                        <a asp-action="AnularVenta" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Anular</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,53 @@
+﻿@using POS_CAFFENIO.Models
+@{
+    var carrito = (List<DetalleVenta>)ViewBag.CarritoItems;
+    decimal total = (decimal)ViewBag.TotalVenta;
+
+    decimal ivaRate = 0.16m;
+    decimal subtotal = total / (1 + ivaRate);
+    decimal impuestos = total - subtotal;
+}
+
+@if (carrito != null && carrito.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cant.</th>
+                <th>Precio</th>
+                <th></th> @* Para botones de acción *@
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in carrito)
+            {
+                <tr>
+                    <td>ID: @item.ProductoId</td>
+                    <td>@item.Cantidad</td>
+                    <td>@item.Subtotal.ToString("C")</td>
+
+                    @* ESTA ES LA CELDA DE ACCIÓN *@
+                    <td>
+                        <button class="btn btn-sm btn-danger"
+                                onclick="removerItem(@item.ProductoId)">
+                            X
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Aún no hay productos.</p>
+}
+
+@* Script para actualizar la columna de resumen (Se ejecuta después de la carga AJAX) *@
+<script>
+    // Actualiza los elementos en la Columna de Resumen (pos-cobro)
+    $('#subtotal').text('@subtotal.ToString("C2")');
+    $('#impuestos').text('@impuestos.ToString("C2")');
+    $('#total').text('@total.ToString("C2")');
+</script>

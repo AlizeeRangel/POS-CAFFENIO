@@ -1,0 +1,32 @@
+﻿@model IEnumerable<POS_CAFFENIO.Models.Categoria>
+
+@{
+    ViewData["Title"] = "Gestión de Categorías";
+}
+
+<h1>Gestión de Categorías</h1>
+
+<p>
+    <a asp-action="Crear" class="btn btn-primary">Crear Nueva Categoría</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                <td>
+                    <a asp-action="Editar" asp-route-id="@item.CategoriaId" class="btn btn-sm btn-info">Editar</a>
+                    <a asp-action="Eliminar" asp-route-id="@item.CategoriaId" class="btn btn-sm btn-danger">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

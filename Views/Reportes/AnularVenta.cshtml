@@ -1,0 +1,42 @@
+﻿@model POS_CAFFENIO.Models.Venta
+
+@{
+    ViewData["Title"] = "Anular Venta";
+}
+
+<h1>Anular Venta (#@Model.Id)</h1>
+
+<h3 class="text-danger">¡ATENCIÓN! ¿Está seguro de que desea ANULAR esta venta?</h3>
+<p class="text-warning">Esta acción no elimina el registro, sino que lo marca como ANULADO en la base de datos.</p>
+<hr />
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">
+            Fecha
+        </dt>
+        <dd class="col-sm-9">
+            @Model.Fecha.ToString("dd/MM/yyyy HH:mm")
+        </dd>
+
+        <dt class="col-sm-3">
+            Total
+        </dt>
+        <dd class="col-sm-9 font-weight-bold">
+            @Model.Total.ToString("C2")
+        </dd>
+
+        <dt class="col-sm-3">
+            Cajero
+        </dt>
+        <dd class="col-sm-9">
+            @(Model.Usuario?.Nombre ?? "N/A")
+        </dd>
+    </dl>
+
+    <form asp-action="AnularVenta">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Confirmar Anulación" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

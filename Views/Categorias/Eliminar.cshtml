@@ -1,0 +1,28 @@
+﻿@model POS_CAFFENIO.Models.Categoria
+
+@{
+    ViewData["Title"] = "Eliminar Categoría";
+}
+
+<h1>Eliminar Categoría</h1>
+
+<h3>¿Está seguro de que desea eliminar esta categoría?</h3>
+<p class="text-danger">Si hay productos asociados a esta categoría, la eliminación fallará.</p>
+<hr />
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Nombre)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Nombre)
+        </dd>
+    </dl>
+
+    <form asp-action="Eliminar">
+        <input type="hidden" asp-for="CategoriaId" />
+        <input type="submit" value="Confirmar Eliminación" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
