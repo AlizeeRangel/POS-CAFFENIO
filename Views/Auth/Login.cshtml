@@ -1,0 +1,163 @@
+﻿@model POS_CAFFENIO.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = "_LayoutLogin";
+}
+
+<style>
+    /* Fondo general con degradado sutil */
+    body {
+        background: linear-gradient(135deg, #d7ccc8, #efebe9);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Contenedor principal de la tarjeta */
+    .login-card {
+        border-radius: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        max-width: 420px;
+        width: 100%;
+        background-color: #fff;
+        overflow: hidden;
+        animation: fadeIn 0.6s ease-in-out;
+    }
+
+    /* Animación de entrada */
+    keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* Encabezado con color corporativo */
+    .card-header {
+        background-color: #5d4037 !important;
+        color: white;
+        text-align: center;
+        padding: 2rem 1rem;
+    }
+
+        .card-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-header p {
+            font-size: 1rem;
+            opacity: 0.85;
+        }
+
+    /* Cuerpo del formulario */
+    .card-body {
+        padding: 2rem;
+    }
+
+    .form-floating {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-control {
+        border-radius: 0.75rem;
+        border: 1px solid #d7ccc8;
+        box-shadow: none;
+        transition: all 0.2s ease;
+    }
+
+        .form-control:focus {
+            border-color: #795548;
+            box-shadow: 0 0 0 0.2rem rgba(121, 85, 72, 0.2);
+        }
+
+    /* Botón personalizado */
+    .btn-cafe {
+        background-color: #795548;
+        border: none;
+        padding: 0.8rem;
+        border-radius: 0.75rem;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+
+        .btn-cafe:hover {
+            background-color: #4e342e;
+            transform: translateY(-1px);
+        }
+
+    /* Pie del login */
+    .card-footer {
+        background-color: #f5f5f5;
+        text-align: center;
+        padding: 1rem;
+        font-size: 0.9rem;
+    }
+
+    /* Mensaje de error */
+    .alert-danger {
+        font-size: 0.9rem;
+        border-radius: 0.5rem;
+        padding: 0.8rem 1rem;
+    }
+</style>
+
+<div class="login-card">
+    <div class="card-header">
+        <h1>POS CAFFENIO</h1>
+        <p>Acceso de Personal</p>
+    </div>
+
+    <div class="card-body">
+        <form asp-action="Login">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            @if (ViewContext.ModelState.ContainsKey("") && ViewContext.ModelState[""].Errors.Any())
+            {
+                <div class="alert alert-danger text-center" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i> @ViewContext.ModelState[""].Errors.First().ErrorMessage
+                </div>
+            }
+
+            <div class="form-floating">
+                <input asp-for="Nombre" class="form-control" placeholder="Escribe tu usuario" />
+                <label asp-for="Nombre">Usuario</label>
+                <span asp-validation-for="Nombre" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating">
+                <input asp-for="Contrasena" class="form-control" type="password" placeholder="Ingresa tu contraseña" />
+                <label asp-for="Contrasena">Contraseña</label>
+                <span asp-validation-for="Contrasena" class="text-danger"></span>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-lg btn-cafe text-white">
+                    <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card-footer">
+        <small class="text-muted">&copy; @DateTime.Now.Year - POS CAFFENIO</small>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -8,7 +8,7 @@
     .pos-container {
         display: flex;
         gap: 10px;
-        height: calc(100vh - 80px); /* Ajusta a la altura de la pantalla */
+        height: calc(100vh - 80px);
     }
 
     .pos-menu-productos {
@@ -30,14 +30,16 @@
         flex: 1;
         padding: 10px;
         background-color: #eee;
+        /* CORRECCIÓN DE LAYOUT: Asegura apilamiento vertical */
+        display: flex;
+        flex-direction: column;
     }
 
     .btn-producto {
-        /* Estilos de botones grandes y táctiles */
         width: 100%;
         margin-bottom: 5px;
         padding: 15px;
-        background-color: #795548; /* Color café */
+        background-color: #795548;
         color: white;
         border: none;
         cursor: pointer;
@@ -53,7 +55,6 @@
         {
             <h3>@categoria.Nombre</h3>
             <div class="categoria-productos">
-                @* Bucle interno para mostrar los productos de la categoría *@
                 @foreach (var producto in categoria.Productos)
                 {
                     <button class="btn-producto" data-id="@producto.ProductoId" onclick="agregarAlCarrito(@producto.ProductoId)">
@@ -73,18 +74,33 @@
 
     <div class="pos-cobro">
         <h2>Resumen:</h2>
+
+        <div class="form-group mb-3">
+            <label for="metodoPago">Método de Pago:</label>
+            <select id="metodoPago" class="form-control">
+                <option value="Efectivo" selected>Efectivo</option>
+                <option value="Tarjeta">Tarjeta Débito/Crédito</option>
+                <option value="Vale">Vale de Despensa</option>
+            </select>
+        </div>
+
         <p>Subtotal: <span id="subtotal">$0.00</span></p>
         <p>Impuestos: <span id="impuestos">$0.00</span></p>
         <h3>TOTAL: <span id="total">@Model.TotalVenta.ToString("C")</span></h3>
-        <button class="btn-producto" style="background-color: #4CAF50;" onclick="iniciarCobro()">PAGAR</button>
-        <button class="btn-producto" style="background-color: #F44336;" onclick="cancelarVenta()">CANCELAR</button>
+        <button class="btn-producto" style="background-color: #4CAF50;"
+                onclick="iniciarCobro()">
+            PAGAR
+        </button>
+        <button class="btn-producto" style="background-color: #F44336;"
+                onclick="cancelarVenta()">
+            CANCELAR
+        </button>
     </div>
 </div>
 
 @section Scripts {
     <script>
         function agregarAlCarrito(productoId) {
-
             // Muestra un indicador de carga en el carrito
             $('#carrito-actual').html('<p class="text-info">Agregando producto...</p>');
 
@@ -108,16 +124,6 @@
             });
         }
 
-        function iniciarCobro() {
-            console.log("Iniciar proceso de cobro.");
-            // Lógica para mostrar la ventana de cobro/métodos de pago
-        }
-
-        function cancelarVenta() {
-            // Implementar AJAX para limpiar la sesión del carrito
-            console.log("Venta cancelada.");
-        }
-
         function removerItem(productoId) {
             // un confirm para que el usuario confirme la eliminación
             if (!confirm("¿Deseas remover o disminuir la cantidad de este producto?")) {
@@ -127,7 +133,7 @@
             $('#carrito-actual').html('<p class="text-warning">Removiendo producto...</p>');
 
             $.ajax({
-                url: '@Url.Action("RemoverItem", "Ventas")', 
+                url: '@Url.Action("RemoverItem", "Ventas")',
                 type: 'POST',
                 data: { productoId: productoId },
 
@@ -144,66 +150,18 @@
             });
         }
 
+        // FUNCIÓN DE PAGO CORREGIDA Y ÚNICA
         function iniciarCobro() {
-            var totalVenta = $('#total').text(); // Lee el total actual de la columna Resumen
+            // 1. Obtener el método de pago seleccionado
+            var metodoPago = $('#metodoPago').val();
 
-            // Confirma la acción y muestra el total al usuario
-            if (confirm("¿Confirmar el pago por " + totalVenta + "? La venta se registrará.")) {
-
-                 // Llamada AJAX a la acción que guarda la venta en la BD
-                 $.ajax({
-                    url: '@Url.Action("ProcesarVenta", "Ventas")',
-                    type: 'POST',
-                    success: function (data) {
-                        // Si el controlador devuelve éxito, notifica y refresca.
-                        alert("Venta registrada con éxito. ID de Venta: " + data.ventaId);
-
-                        // Redirige al Index, lo que refresca el POS y carga el carrito vacío
-                        window.location.href = '@Url.Action("Index", "Ventas")';
-                    },
-                    error: function (e) {
-                        console.error("Error al procesar la venta:", e);
-                        alert("¡ERROR! No se pudo registrar la venta. Verifique la consola.");
-                    }
-                });
-            }
-        }
-
-        // implementacion de la cancelación
-        function cancelarVenta() {
-            if (confirm("¿Está seguro de que desea CANCELAR y vaciar el carrito?")) {
-                // Redirige al Index, lo que recarga la página y el carrito estará vacío
-                window.location.href = '@Url.Action("Index", "Ventas")';
-            }
-        }
-
-        function cancelarVenta() {
-            if (confirm("¿Está seguro de que desea CANCELAR y vaciar el carrito?")) {
-
-                // Muestra un mensaje de limpieza
-                $('#carrito-actual').html('<p class="text-danger">Cancelando venta...</p>');
-
-                // Llamada AJAX a la acción que limpia la sesión del carrito
-                 $.ajax({
-                    url: '@Url.Action("LimpiarCarrito", "Ventas")',
-                    type: 'POST',
-                    success: function (data) {
-                        // Si es exitoso, redirige al Index, lo que recarga el POS limpio
-                        window.location.href = '@Url.Action("Index", "Ventas")';
-                    },
-                    error: function (e) {
-                        console.error("Error al cancelar la venta:", e);
-                        alert("¡ERROR! No se pudo limpiar el carrito. Refresque la página manualmente.");
-                    }
-                });
-            }
-        }
-
-        function iniciarCobro() {
             if (confirm("¿Confirmar el pago...?")) {
                  $.ajax({
                     url: '@Url.Action("ProcesarVenta", "Ventas")',
                     type: 'POST',
+                    // 2. Enviar el método de pago como dato
+                    data: { metodoPago: metodoPago },
+
                     success: function (data) {
                         if (data.success) {
                             // Redirige usando la URL devuelta por el controlador (VerTicket)
@@ -215,6 +173,29 @@
                     error: function (e) {
                         console.error("Error al procesar la venta:", e);
                         alert("¡ERROR! No se pudo registrar la venta.");
+                    }
+                });
+            }
+        }
+
+        // FUNCIÓN DE CANCELACIÓN CORREGIDA Y ÚNICA (Usando AJAX para limpiar sesión)
+        function cancelarVenta() {
+            if (confirm("¿Está seguro de que desea CANCELAR y vaciar el carrito?")) {
+
+                // Muestra un mensaje de limpieza
+                $('#carrito-actual').html('<p class="text-danger">Cancelando venta...</p>');
+
+                // Llamada AJAX a la acción que limpia la sesión del carrito
+                $.ajax({
+                    url: '@Url.Action("LimpiarCarrito", "Ventas")',
+                    type: 'POST',
+                    success: function (data) {
+                        // Si es exitoso, redirige al Index, lo que recarga el POS limpio
+                        window.location.href = '@Url.Action("Index", "Ventas")';
+                    },
+                    error: function (e) {
+                        console.error("Error al cancelar la venta:", e);
+                        alert("¡ERROR! No se pudo limpiar el carrito. Refresque la página manualmente.");
                     }
                 });
             }

@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using POS_CAFFENIO.Datos;
 using POS_CAFFENIO.Models;
 
 namespace POS_CAFFENIO.Controllers
 {
+    [Authorize]
     public class UsuariosController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -60,11 +62,27 @@ namespace POS_CAFFENIO.Controllers
                 return NotFound();
             }
 
+            ModelState.Remove("Contrasena");
+
             if (ModelState.IsValid)
             {
                 try
                 {
-                    _context.Update(usuario);
+                    var usuarioExistente = await _context.usuarios.FindAsync(id);
+                    if (usuarioExistente == null)
+                    {
+                        return NotFound();
+                    }
+
+                    usuarioExistente.Nombre = usuario.Nombre;
+                    usuarioExistente.Rol = usuario.Rol;
+
+                    if (!string.IsNullOrWhiteSpace(usuario.Contrasena))
+                    {
+                       
+                        usuarioExistente.Contrasena = usuario.Contrasena; 
+                    }
+                    _context.Update(usuarioExistente);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)

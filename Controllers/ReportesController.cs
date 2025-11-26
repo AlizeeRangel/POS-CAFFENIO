@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using POS_CAFFENIO.Datos;
 using POS_CAFFENIO.Models;
 
 namespace POS_CAFFENIO.Controllers
 {
+    [Authorize]
     public class ReportesController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -24,19 +26,27 @@ namespace POS_CAFFENIO.Controllers
             return View(ventas);
         }
 
-        public async Task<IActionResult> VerDetalleVenta(int id)
+        public async Task<IActionResult> VerDetalleVenta(int? id)
         {
-            if (id == 0) return NotFound();
+            if (id == null)
+            {
+                return NotFound();
+            }
 
-            var ventas = await _context.ventas
+            // Se carga la Venta, incluyendo sus detalles de venta, el producto de cada detalle
+            // y el usuario (cajero) que realizó la venta, para poder mostrar el ticket completo.
+            var venta = await _context.ventas
                 .Include(v => v.Usuario)
                 .Include(v => v.DetallesVenta)
-                    .ThenInclude(dv => dv.Producto)
+                    .ThenInclude(d => d.Producto)
                 .FirstOrDefaultAsync(v => v.Id == id);
 
-            if (ventas == null) return NotFound();
+            if (venta == null)
+            {
+                return NotFound();
+            }
 
-            return View(ventas); 
+            return View(venta);
         }
 
         public async Task<IActionResult> AnularVenta(int? id)

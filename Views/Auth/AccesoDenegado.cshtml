@@ -1,0 +1,11 @@
+﻿@{
+    ViewData["Title"] = "Acceso Denegado";
+}
+
+<div class="container text-center mt-5">
+    <div class="alert alert-danger" role="alert">
+        <h4 class="alert-heading">¡Acceso Denegado!</h4>
+        <p>No tienes los permisos necesarios para ver esta página o tu sesión ha expirado.</p>
+    </div>
+    <a asp-controller="Auth" asp-action="Login" class="btn btn-primary">Volver a Iniciar Sesión</a>
+</div>

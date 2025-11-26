@@ -1,6 +1,7 @@
-using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using POS_CAFFENIO.Models;
+using System.Diagnostics;
 
 namespace POS_CAFFENIO.Controllers
 {

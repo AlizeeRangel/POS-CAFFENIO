@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Ticket de Venta";
-    
+
     decimal ivaRate = 0.16m;
     decimal subtotal = Model.Total / (1 + ivaRate);
     decimal impuestos = Model.Total - subtotal;
@@ -16,6 +16,9 @@
             <p class="text-start"><strong>Ticket No:</strong> @Model.Id</p>
             <p class="text-start"><strong>Fecha:</strong> @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
             <p class="text-start"><strong>Cajero:</strong> @(Model.Usuario?.Nombre ?? "N/A")</p>
+
+            <p class="text-start"><strong>Método de Pago:</strong> @Model.MetodoDePago</p>
+
             <hr />
 
             <table class="table table-sm table-borderless">

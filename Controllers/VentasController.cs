@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore; 
 using POS_CAFFENIO.Datos;
 using POS_CAFFENIO.Models;
@@ -8,6 +9,7 @@ using System.Text.Json;
 
 namespace POS_CAFFENIO.Controllers
 {
+    [Authorize]
     public class VentasController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -136,10 +138,10 @@ namespace POS_CAFFENIO.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ProcesarVenta()
+        public async Task<IActionResult> ProcesarVenta(string metodoPago) // <--- ¡AQUÍ ESTÁ EL CAMBIO! Ahora acepta el parámetro.
         {
             // Deserializar el carrito de la Sesión
-            List<DetalleVenta> detalles; 
+            List<DetalleVenta> detalles;
             string carritoJson = HttpContext.Session.GetString("CarritoPOS");
 
             if (string.IsNullOrEmpty(carritoJson))
@@ -170,7 +172,8 @@ namespace POS_CAFFENIO.Controllers
                 Total = detalles.Sum(d => d.Subtotal),
 
                 UsuarioId = 1,
-                MetodoDePago = "Efectivo",
+                // CAMBIO CRÍTICO: Asignar el método de pago recibido en lugar de "Efectivo" fijo.
+                MetodoDePago = metodoPago ?? "Efectivo",
             };
 
             // Iniciar la transacción y guardar la Venta
@@ -183,8 +186,8 @@ namespace POS_CAFFENIO.Controllers
                 detalle.VentaId = nuevaVenta.Id;
             }
 
-            _context.detalleVentas.AddRange(detalles); 
-            await _context.SaveChangesAsync(); 
+            _context.detalleVentas.AddRange(detalles);
+            await _context.SaveChangesAsync();
 
             // Limpiar la Sesión del Carrito
             HttpContext.Session.Remove("CarritoPOS");
