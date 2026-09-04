@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using POS_CAFFENIO.Datos;
 using POS_CAFFENIO.ViewModels;
@@ -6,6 +6,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using POS_CAFFENIO.Models;
 
 namespace POS_CAFFENIO.Controllers
 {
@@ -27,7 +28,7 @@ namespace POS_CAFFENIO.Controllers
         {
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return RedirectToAction("Index", "Ventas");
+                return RedirectForRole(User.FindFirstValue(ClaimTypes.Role));
             }
             return View();
         }
@@ -40,12 +41,28 @@ namespace POS_CAFFENIO.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Buscamos el usuario por Nombre y Contrasena.
-                // NOTA: Recuerda que en un sistema real, Contrasena debe ser hasheada.
+                // La contraseña se comprueba con BCrypt; nunca se compara el hash como texto.
                 var usuario = await _context.usuarios
-                    .FirstOrDefaultAsync(u => u.Nombre == modelo.Nombre && u.Contrasena == modelo.Contrasena);
+                    .FirstOrDefaultAsync(u => u.Nombre == modelo.Nombre);
 
+                var accesoPersonal = modelo.TipoAcceso == "Personal" &&
+                    (usuario?.Rol == RolesSistema.Administrador || usuario?.Rol == "Admin" || usuario?.Rol == RolesSistema.Caja || usuario?.Rol == RolesSistema.Ventas);
+                var accesoUsuario = modelo.TipoAcceso == "Usuario" && usuario?.Rol == RolesSistema.Usuario;
+                var passwordValida = false;
                 if (usuario != null)
+                {
+                    try { passwordValida = BCrypt.Net.BCrypt.Verify(modelo.Contrasena, usuario.Contrasena); }
+                    catch { passwordValida = false; } // Cuenta antigua sin hash: se migra abajo al validar su contraseña.
+                }
+
+                if (usuario != null && !passwordValida && usuario.Contrasena == modelo.Contrasena)
+                {
+                    usuario.Contrasena = BCrypt.Net.BCrypt.HashPassword(modelo.Contrasena);
+                    await _context.SaveChangesAsync();
+                    passwordValida = true;
+                }
+
+                if (usuario != null && passwordValida && (accesoPersonal || accesoUsuario))
                 {
                     // 1. Definimos la identidad del usuario a través de Claims.
                     var claims = new List<Claim>
@@ -72,7 +89,7 @@ namespace POS_CAFFENIO.Controllers
                         authProperties);
 
                     // Redirige al POS.
-                    return RedirectToAction("Index", "Ventas");
+                    return RedirectForRole(usuario.Rol);
                 }
 
                 // Error si las credenciales fallan.
@@ -97,5 +114,12 @@ namespace POS_CAFFENIO.Controllers
         {
             return View();
         }
+
+        private IActionResult RedirectForRole(string? rol) => rol switch
+        {
+            RolesSistema.Administrador or "Admin" => RedirectToAction("Index", "Home"),
+            RolesSistema.Ventas => RedirectToAction("Index", "Productos"),
+            _ => RedirectToAction("Index", "Ventas")
+        };
     }
 }

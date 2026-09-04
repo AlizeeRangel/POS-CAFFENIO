@@ -2,7 +2,9 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero-dashboard">
+    <span class="eyebrow">PANEL PRINCIPAL</span>
+    <h1>Hola, @User.Identity?.Name</h1>
+    <p>Administra tu operación desde un solo lugar.</p>
+    <div class="quick-actions"><a class="quick-action" asp-controller="Ventas" asp-action="Index">Nueva venta</a><a class="quick-action" asp-controller="Productos" asp-action="Index">Productos</a><a class="quick-action" asp-controller="Reportes" asp-action="Index">Reportes</a></div>
 </div>

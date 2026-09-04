@@ -5,6 +5,7 @@ using System.Diagnostics;
 
 namespace POS_CAFFENIO.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
@@ -16,6 +17,7 @@ namespace POS_CAFFENIO.Controllers
 
         public IActionResult Index()
         {
+            if (User.IsInRole(RolesSistema.Usuario)) return RedirectToAction("Index", "Ventas");
             return View();
         }
 
@@ -31,3 +33,4 @@ namespace POS_CAFFENIO.Controllers
         }
     }
 }
+

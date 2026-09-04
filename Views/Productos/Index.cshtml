@@ -4,16 +4,15 @@
     ViewData["Title"] = "Gestión de Productos";
 }
 
-<h1>Gestión de Productos</h1>
+<div class="page-heading"><div><span class="eyebrow">CATÁLOGO</span><h1>Gestión de productos</h1></div>
 
 <p>
-    <a asp-action="Crear" class="btn btn-primary">Crear Nuevo Producto</a>
-</p>
+    <a asp-action="Crear" class="btn btn-cafe">+ Nuevo producto</a></div>
 
-<table class="table table-striped">
+<div class="table-responsive surface"><table class="table table-hover align-middle mb-0">
     <thead>
         <tr>
-            <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+            <th>Imagen</th><th>@Html.DisplayNameFor(model => model.Nombre)</th>
             <th>@Html.DisplayNameFor(model => model.PrecioBase)</th>
             <th>Categoría</th>
             <th>@Html.DisplayNameFor(model => model.Disponible)</th>
@@ -24,7 +23,7 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                <td>@if (!string.IsNullOrWhiteSpace(item.ImagenUrl)) { <img src="@item.ImagenUrl" alt="@item.Nombre" class="product-thumb" /> } else { <div class="product-placeholder">☕</div> }</td><td>@Html.DisplayFor(modelItem => item.Nombre)</td>
                 <td>@item.PrecioBase.ToString("C2")</td>
                 <td>@Html.DisplayFor(modelItem => item.Categoria.Nombre)</td>
                 <td>
@@ -37,4 +36,4 @@
             </tr>
         }
     </tbody>
-</table>
+</table></div>

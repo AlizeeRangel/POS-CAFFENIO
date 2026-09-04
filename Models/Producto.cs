@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Collections.Generic;
 
@@ -18,6 +18,9 @@ namespace POS_CAFFENIO.Models
 
         [Required(ErrorMessage = "La disponibilidad es obligatoria")]
         public bool Disponible { get; set; } // Retenemos tu campo de disponibilidad
+
+        [StringLength(260)]
+        public string? ImagenUrl { get; set; }
 
         [Required(ErrorMessage = "La categoría es obligatoria")]
         public int CategoriaId { get; set; }

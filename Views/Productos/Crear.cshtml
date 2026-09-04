@@ -9,7 +9,7 @@
 
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Crear">
+        <form asp-action="Crear" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="form-group">
@@ -37,6 +37,12 @@
                 <label class="form-check-label">
                     <input class="form-check-input" asp-for="Disponible" /> @Html.DisplayNameFor(model => model.Disponible)
                 </label>
+            </div>
+            <div class="form-group mt-3">
+                <label class="control-label">Imagen del producto</label>
+                <input name="imagen" type="file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif" />
+                <span class="text-muted small">JPG, PNG, WEBP o GIF; máximo 5 MB.</span>
+                <span class="text-danger" asp-validation-for="ImagenUrl"></span>
             </div>
 
             <div class="form-group mt-3">

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore; 
 using POS_CAFFENIO.Datos;
@@ -9,7 +9,7 @@ using System.Text.Json;
 
 namespace POS_CAFFENIO.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = RolesSistema.PuedeVender)]
     public class VentasController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -171,7 +171,7 @@ namespace POS_CAFFENIO.Controllers
                 Fecha = DateTime.Now,
                 Total = detalles.Sum(d => d.Subtotal),
 
-                UsuarioId = 1,
+                UsuarioId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value),
                 // CAMBIO CRÍTICO: Asignar el método de pago recibido en lugar de "Efectivo" fijo.
                 MetodoDePago = metodoPago ?? "Efectivo",
             };

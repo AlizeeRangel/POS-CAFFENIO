@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using POS_CAFFENIO.Datos;
@@ -6,7 +6,7 @@ using POS_CAFFENIO.Models;
 
 namespace POS_CAFFENIO.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = RolesSistema.Administrador + ",Admin")]
     public class UsuariosController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -31,9 +31,10 @@ namespace POS_CAFFENIO.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(Usuario usuario)
         {
-
+            if (!EsRolValido(usuario.Rol)) ModelState.AddModelError("Rol", "Selecciona un rol válido.");
             if (ModelState.IsValid)
             {
+                usuario.Contrasena = BCrypt.Net.BCrypt.HashPassword(usuario.Contrasena);
                 _context.Add(usuario);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -63,6 +64,7 @@ namespace POS_CAFFENIO.Controllers
             }
 
             ModelState.Remove("Contrasena");
+            if (!EsRolValido(usuario.Rol)) ModelState.AddModelError("Rol", "Selecciona un rol válido.");
 
             if (ModelState.IsValid)
             {
@@ -79,8 +81,7 @@ namespace POS_CAFFENIO.Controllers
 
                     if (!string.IsNullOrWhiteSpace(usuario.Contrasena))
                     {
-                       
-                        usuarioExistente.Contrasena = usuario.Contrasena; 
+                        usuarioExistente.Contrasena = BCrypt.Net.BCrypt.HashPassword(usuario.Contrasena);
                     }
                     _context.Update(usuarioExistente);
                     await _context.SaveChangesAsync();
@@ -100,6 +101,8 @@ namespace POS_CAFFENIO.Controllers
             }
             return View(usuario);
         }
+
+        private static bool EsRolValido(string? rol) => rol is RolesSistema.Administrador or RolesSistema.Caja or RolesSistema.Ventas or RolesSistema.Usuario;
 
         public async Task<IActionResult> Eliminar(int? id)
         {

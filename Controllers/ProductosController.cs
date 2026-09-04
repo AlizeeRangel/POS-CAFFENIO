@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using POS_CAFFENIO.Datos;
@@ -6,14 +6,16 @@ using POS_CAFFENIO.Models;
 
 namespace POS_CAFFENIO.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = RolesSistema.PuedeGestionarProductos)]
     public class ProductosController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly IWebHostEnvironment _environment;
 
-        public ProductosController(ApplicationDbContext context)
+        public ProductosController(ApplicationDbContext context, IWebHostEnvironment environment)
         {
             _context = context;
+            _environment = environment;
         }
 
         public async Task<IActionResult> Index()
@@ -34,7 +36,7 @@ namespace POS_CAFFENIO.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken] 
-        public async Task<IActionResult> Crear(Producto producto)
+        public async Task<IActionResult> Crear(Producto producto, IFormFile? imagen)
         {
             ModelState.Remove("Categoria");
             ModelState.Remove("Receta");
@@ -42,6 +44,12 @@ namespace POS_CAFFENIO.Controllers
 
             if (ModelState.IsValid)
             {
+                producto.ImagenUrl = await GuardarImagen(imagen);
+                if (!ModelState.IsValid)
+                {
+                    ViewBag.CategoriaId = await _context.categorias.ToListAsync();
+                    return View(producto);
+                }
                 _context.Add(producto);
                 await _context.SaveChangesAsync();
 
@@ -73,7 +81,7 @@ namespace POS_CAFFENIO.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Editar(int id, Producto producto)
+        public async Task<IActionResult> Editar(int id, Producto producto, IFormFile? imagen)
         {
             if (id != producto.ProductoId) 
             {
@@ -88,7 +96,19 @@ namespace POS_CAFFENIO.Controllers
             {
                 try
                 {
-                    _context.Update(producto);
+                    var existente = await _context.productos.FindAsync(id);
+                    if (existente == null) return NotFound();
+                    existente.Nombre = producto.Nombre;
+                    existente.PrecioBase = producto.PrecioBase;
+                    existente.CategoriaId = producto.CategoriaId;
+                    existente.Disponible = producto.Disponible;
+                    var nuevaImagen = await GuardarImagen(imagen);
+                    if (!ModelState.IsValid)
+                    {
+                        ViewBag.CategoriaId = await _context.categorias.ToListAsync();
+                        return View(producto);
+                    }
+                    if (nuevaImagen != null) existente.ImagenUrl = nuevaImagen;
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
@@ -107,6 +127,22 @@ namespace POS_CAFFENIO.Controllers
 
             ViewBag.CategoriaId = await _context.categorias.ToListAsync();
             return View(producto);
+        }
+
+        private async Task<string?> GuardarImagen(IFormFile? imagen)
+        {
+            if (imagen == null || imagen.Length == 0) return null;
+            if (!imagen.ContentType.StartsWith("image/")) { ModelState.AddModelError("imagen", "El archivo debe ser una imagen."); return null; }
+            if (imagen.Length > 5 * 1024 * 1024) { ModelState.AddModelError("imagen", "La imagen no puede superar 5 MB."); return null; }
+            var extension = Path.GetExtension(imagen.FileName).ToLowerInvariant();
+            var permitidas = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+            if (!permitidas.Contains(extension)) { ModelState.AddModelError("imagen", "Formato de imagen no permitido."); return null; }
+            var carpeta = Path.Combine(_environment.WebRootPath, "images", "productos");
+            Directory.CreateDirectory(carpeta);
+            var archivo = $"{Guid.NewGuid():N}{extension}";
+            await using var stream = System.IO.File.Create(Path.Combine(carpeta, archivo));
+            await imagen.CopyToAsync(stream);
+            return $"/images/productos/{archivo}";
         }
 
         public async Task<IActionResult> Eliminar(int? id)

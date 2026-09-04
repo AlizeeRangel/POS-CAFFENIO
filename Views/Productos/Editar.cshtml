@@ -9,7 +9,7 @@
 
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Editar">
+        <form asp-action="Editar" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <input type="hidden" asp-for="ProductoId" />
@@ -39,6 +39,12 @@
                 <label class="form-check-label">
                     <input class="form-check-input" asp-for="Disponible" /> @Html.DisplayNameFor(model => model.Disponible)
                 </label>
+            </div>
+            <div class="form-group mt-3">
+                <label class="control-label">Cambiar imagen</label>
+                @if (!string.IsNullOrWhiteSpace(Model.ImagenUrl)) { <img src="@Model.ImagenUrl" alt="Imagen actual" class="product-thumb d-block mb-2" /> }
+                <input name="imagen" type="file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif" />
+                <span class="text-muted small">Deja este campo vacío para conservar la imagen actual.</span>
             </div>
 
             <div class="form-group mt-3">

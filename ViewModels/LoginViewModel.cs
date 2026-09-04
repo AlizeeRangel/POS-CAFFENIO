@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace POS_CAFFENIO.ViewModels
 {
@@ -13,5 +13,9 @@ namespace POS_CAFFENIO.ViewModels
         [DataType(DataType.Password)]
         [Display(Name = "Contraseña")]
         public string Contrasena { get; set; }
+
+        [Required(ErrorMessage = "Selecciona el tipo de acceso.")]
+        [Display(Name = "Ingresar como")]
+        public string TipoAcceso { get; set; } = "Personal";
     }
 }

@@ -1,4 +1,4 @@
-﻿using POS_CAFFENIO.Models;
+using POS_CAFFENIO.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace POS_CAFFENIO.Datos
@@ -25,8 +25,41 @@ namespace POS_CAFFENIO.Datos
         public DbSet<Usuario> usuarios { get; set; }
         public DbSet<Venta> ventas { get; set; }
 
+        //Inicializador de la base de datos para crear un usuario administrador por defecto
+        public static void Inicializar(ApplicationDbContext context)
+        {
+            // Asegura que la BD esté creada / migraciones aplicadas
+            context.Database.EnsureCreated();
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+            // EnsureCreated no actualiza bases ya existentes; conservamos la compatibilidad
+            // agregando la columna nueva sin borrar los datos del catálogo.
+            context.Database.ExecuteSqlRaw(@"
+                IF COL_LENGTH('productos', 'ImagenUrl') IS NULL
+                    ALTER TABLE productos ADD ImagenUrl nvarchar(260) NULL;");
+
+            // Verifica si ya existe al menos un usuario
+            if (context.usuarios.Any())
+            {
+                return; // La BD ya tiene datos
+            }
+
+            // Crea el administrador por defecto
+            var admin = new Usuario
+            {
+                Nombre = "Administrador",
+                // Aplica el hash de la contraseña por defecto
+                Contrasena = BCrypt.Net.BCrypt.HashPassword("Admin123"),
+                Rol = RolesSistema.Administrador
+            };
+
+            context.usuarios.Add(admin);
+            context.SaveChanges();
+        }
+    
+
+
+
+protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
