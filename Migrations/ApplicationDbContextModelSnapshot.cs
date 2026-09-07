@@ -17,7 +17,7 @@ namespace POS_CAFFENIO.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.10")
+                .HasAnnotation("ProductVersion", "8.0.26")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -147,6 +147,10 @@ namespace POS_CAFFENIO.Migrations
                     b.Property<bool>("Disponible")
                         .HasColumnType("bit");
 
+                    b.Property<string>("ImagenUrl")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -207,6 +211,15 @@ namespace POS_CAFFENIO.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("usuarios");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Contrasena = "$2b$10$X8Ze6ihutYHcW0rnrPPZiODY0HasdXlnmFdboRqmCt6MpgAzxsAw6",
+                            Nombre = "Administrador",
+                            Rol = "Administrador"
+                        });
                 });
 
             modelBuilder.Entity("POS_CAFFENIO.Models.Venta", b =>
