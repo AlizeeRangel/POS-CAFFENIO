@@ -244,7 +244,7 @@ namespace POS_CAFFENIO.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("UsuarioId")
+                    b.Property<int?>("UsuarioId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -259,8 +259,7 @@ namespace POS_CAFFENIO.Migrations
                     b.HasOne("POS_CAFFENIO.Models.DetalleVenta", "DetalleVenta")
                         .WithMany("ModificadoresAplicados")
                         .HasForeignKey("DetalleVentaId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("POS_CAFFENIO.Models.Modificador", "Modificador")
                         .WithMany("DetallesVentaModificadores")

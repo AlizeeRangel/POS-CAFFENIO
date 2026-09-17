@@ -1,4 +1,4 @@
-﻿@model POS_CAFFENIO.ViewModels.LoginViewModel
+@model POS_CAFFENIO.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "Iniciar Sesión";
@@ -6,110 +6,29 @@
 }
 
 <style>
-    /* Fondo general con degradado sutil */
-    body {
-        background: linear-gradient(135deg, #d7ccc8, #efebe9);
-        height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-family: 'Poppins', sans-serif;
-    }
-
-    /* Contenedor principal de la tarjeta */
-    .login-card {
-        border-radius: 1.5rem;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-        max-width: 420px;
-        width: 100%;
-        background-color: #fff;
-        overflow: hidden;
-        animation: fadeIn 0.6s ease-in-out;
-    }
-
-    /* Animación de entrada */
-    keyframes fadeIn {
-        from{
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    }
-
-    /* Encabezado con color corporativo */
-    .card-header {
-        background-color: #5d4037 !important;
-        color: white;
-        text-align: center;
-        padding: 2rem 1rem;
-    }
-
-        .card-header h1 {
-            font-size: 1.8rem;
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-        }
-
-        .card-header p {
-            font-size: 1rem;
-            opacity: 0.85;
-        }
-
-    /* Cuerpo del formulario */
-    .card-body {
-        padding: 2rem;
-    }
-
-    .form-floating {
-        margin-bottom: 1.5rem;
-    }
-
-    .form-control {
-        border-radius: 0.75rem;
-        border: 1px solid #d7ccc8;
-        box-shadow: none;
-        transition: all 0.2s ease;
-    }
-
-        .form-control:focus {
-            border-color: #795548;
-            box-shadow: 0 0 0 0.2rem rgba(121, 85, 72, 0.2);
-        }
-
-    /* Botón personalizado */
-    .btn-cafe {
-        background-color: #795548;
-        border: none;
-        padding: 0.8rem;
-        border-radius: 0.75rem;
-        font-size: 1.1rem;
-        transition: all 0.3s ease;
-    }
-
-        .btn-cafe:hover {
-            background-color: #4e342e;
-            transform: translateY(-1px);
-        }
-
-    /* Pie del login */
-    .card-footer {
-        background-color: #f5f5f5;
-        text-align: center;
-        padding: 1rem;
-        font-size: 0.9rem;
-    }
-
-    /* Mensaje de error */
-    .alert-danger {
-        font-size: 0.9rem;
-        border-radius: 0.5rem;
-        padding: 0.8rem 1rem;
-    }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: linear-gradient(135deg, #d7ccc8, #efebe9); font-family: 'Poppins', system-ui, sans-serif; }
+    .login-card { width: min(100% - 2rem, 420px); overflow: hidden; border-radius: 1.5rem; background: #fff; box-shadow: 0 10px 25px rgba(0, 0, 0, .2); animation: fadeIn .6s ease both; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    .card-header { padding: 2rem 1rem; color: #fff; text-align: center; background: #5d4037; }
+    .card-header h1 { margin: 0 0 .25rem; font-size: 1.8rem; font-weight: 600; }
+    .card-header p { margin: 0; opacity: .85; }
+    .card-body { padding: 2rem; }
+    .card-footer { padding: 1rem; font-size: .9rem; text-align: center; background: #f5f5f5; }
+    .access-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+    .access-option input { position: absolute; opacity: 0; pointer-events: none; }
+    .access-option label { display: flex; align-items: center; justify-content: center; min-height: 3.25rem; border: 1px solid #d7ccc8; border-radius: .75rem; color: #5d4037; font-weight: 600; cursor: pointer; transition: color .22s ease, background-color .22s ease, border-color .22s ease, transform .22s ease, box-shadow .22s ease; }
+    .access-option label:hover { transform: translateY(-2px); border-color: #795548; }
+    .access-option input:focus-visible + label { outline: 3px solid rgba(121, 85, 72, .3); outline-offset: 2px; }
+    .access-option input:checked + label { color: #fff; border-color: #795548; background: #795548; box-shadow: 0 5px 12px rgba(93, 64, 55, .22); }
+    .login-fields { margin-top: 1.5rem; }
+    .login-fields.is-switching { animation: switchLogin .34s ease; }
+    @@keyframes switchLogin { 0% { opacity: .15; transform: translateX(12px); } 100% { opacity: 1; transform: translateX(0); } }
+    .form-floating { margin-bottom: 1.15rem; }
+    .form-control { border: 1px solid #d7ccc8; border-radius: .75rem; box-shadow: none; transition: border-color .2s ease, box-shadow .2s ease; }
+    .form-control:focus { border-color: #795548; box-shadow: 0 0 0 .2rem rgba(121, 85, 72, .2); }
+    .btn-cafe { padding: .8rem; border: 0; border-radius: .75rem; font-size: 1.1rem; background: #795548; transition: background-color .25s ease, transform .25s ease; }
+    .btn-cafe:hover { background: #4e342e; transform: translateY(-1px); }
+    .alert-danger { padding: .8rem 1rem; border-radius: .5rem; font-size: .9rem; }
 </style>
 
 <div class="login-card">
@@ -117,55 +36,58 @@
         <h1>POS CAFFENIO</h1>
         <p>Tu café, a un acceso de distancia</p>
     </div>
-
     <div class="card-body">
         <form asp-action="Login">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
             @if (ViewContext.ModelState.ContainsKey("") && ViewContext.ModelState[""].Errors.Any())
             {
-                <div class="alert alert-danger text-center" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill"></i> @ViewContext.ModelState[""].Errors.First().ErrorMessage
-                </div>
+                <div class="alert alert-danger text-center" role="alert">@ViewContext.ModelState[""].Errors.First().ErrorMessage</div>
             }
-
-            <div class="form-floating">
-                <label asp-for="Nombre">Usuario</label>
-                <input asp-for="Nombre" class="form-control" placeholder="Escribe tu usuario" />
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-
-            <div class="form-floating">
-                <label asp-for="Contrasena">Contraseña</label>
-                <input asp-for="Contrasena" class="form-control" type="password" placeholder="Ingresa tu contraseña" />
-                <span asp-validation-for="Contrasena" class="text-danger"></span>
-            </div>
-
-            <div class="d-grid">
-                <button type="submit" class="btn btn-lg btn-cafe text-white">
-                    <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <div class="card-footer">
-        <small class="text-muted">&copy; @DateTime.Now.Year - POS CAFFENIO</small>
-    </div>
-</div>
-
-<style>.access-options{display:flex;gap:.75rem}.access-options label{flex:1;border:1px solid #d7ccc8;border-radius:.75rem;padding:.65rem;text-align:center;cursor:pointer}.access-options input{accent-color:#795548;margin-right:.35rem}</style>
-
-@section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
-}
             <div class="mb-4">
-                <label asp-for="TipoAcceso" class="form-label fw-semibold">¿Cómo deseas ingresar?</label>
-                <div class="access-options">
-                    <label><input asp-for="TipoAcceso" type="radio" value="Personal" /> Personal</label>
-                    <label><input asp-for="TipoAcceso" type="radio" value="Usuario" /> Usuario</label>
+                <label class="form-label fw-semibold d-block text-center">¿Cómo deseas ingresar?</label>
+                <div class="access-options" role="radiogroup" aria-label="Tipo de acceso">
+                    <div class="access-option">
+                        <input asp-for="TipoAcceso" id="acceso-personal" type="radio" value="Personal" />
+                        <label for="acceso-personal">Personal</label>
+                    </div>
+                    <div class="access-option">
+                        <input asp-for="TipoAcceso" id="acceso-usuario" type="radio" value="Usuario" />
+                        <label for="acceso-usuario">Usuario</label>
+                    </div>
                 </div>
                 <span asp-validation-for="TipoAcceso" class="text-danger"></span>
             </div>
+            <div class="login-fields" id="login-fields">
+                <div class="form-floating">
+                    <input asp-for="Nombre" class="form-control" placeholder="Escribe tu usuario" autocomplete="username" />
+                    <label asp-for="Nombre">Usuario</label>
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+                <div class="form-floating">
+                    <input asp-for="Contrasena" class="form-control" type="password" placeholder="Ingresa tu contraseña" autocomplete="current-password" />
+                    <label asp-for="Contrasena">Contraseña</label>
+                    <span asp-validation-for="Contrasena" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="d-grid"><button type="submit" class="btn btn-lg btn-cafe text-white" id="login-submit">Iniciar sesión</button></div>
+        </form>
+    </div>
+    <div class="card-footer"><small class="text-muted">&copy; @DateTime.Now.Year - POS CAFFENIO</small></div>
+</div>
+
+@section Scripts {
+    <script>
+        const loginFields = document.getElementById('login-fields');
+        document.querySelectorAll('input[name="TipoAcceso"]').forEach(option => {
+            option.addEventListener('change', () => {
+                const accesoUsuario = option.value === 'Usuario' && option.checked;
+                loginFields.hidden = accesoUsuario;
+                document.getElementById('login-submit').textContent = accesoUsuario ? 'Entrar como usuario' : 'Iniciar sesión';
+                loginFields.classList.remove('is-switching');
+                void loginFields.offsetWidth;
+                loginFields.classList.add('is-switching');
+            });
+        });
+    </script>
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

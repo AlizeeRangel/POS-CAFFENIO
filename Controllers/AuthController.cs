@@ -39,6 +39,13 @@ namespace POS_CAFFENIO.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel modelo)
         {
+            // El acceso de clientes es público: no requiere ni crea una cuenta.
+            if (modelo.TipoAcceso == "Usuario")
+            {
+                await IniciarSesionAsync("Cliente", RolesSistema.Usuario);
+                return RedirectToAction("Index", "Ventas");
+            }
+
             if (ModelState.IsValid)
             {
                 // La contraseña se comprueba con BCrypt; nunca se compara el hash como texto.
@@ -47,7 +54,6 @@ namespace POS_CAFFENIO.Controllers
 
                 var accesoPersonal = modelo.TipoAcceso == "Personal" &&
                     (usuario?.Rol == RolesSistema.Administrador || usuario?.Rol == "Admin" || usuario?.Rol == RolesSistema.Caja || usuario?.Rol == RolesSistema.Ventas);
-                var accesoUsuario = modelo.TipoAcceso == "Usuario" && usuario?.Rol == RolesSistema.Usuario;
                 var passwordValida = false;
                 if (usuario != null)
                 {
@@ -62,33 +68,9 @@ namespace POS_CAFFENIO.Controllers
                     passwordValida = true;
                 }
 
-                if (usuario != null && passwordValida && (accesoPersonal || accesoUsuario))
+                if (usuario != null && passwordValida && accesoPersonal)
                 {
-                    // 1. Definimos la identidad del usuario a través de Claims.
-                    var claims = new List<Claim>
-                    {
-                        new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
-                        new Claim(ClaimTypes.Name, usuario.Nombre),
-                        new Claim(ClaimTypes.Role, usuario.Rol),
-                    };
-
-                    // CREACIÓN DE LA IDENTIDAD: Usamos la constante por defecto para el tipo de autenticación.
-                    var claimsIdentity = new ClaimsIdentity(
-                        claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-                    var authProperties = new AuthenticationProperties
-                    {
-                        IsPersistent = true,
-                    };
-
-                    // 2. INICIO DE SESIÓN: Aquí ESPECIFICAMOS nuestro esquema "CookieAuth"
-                    // Esto resuelve el error "No sign-in authentication handler is registered for the scheme 'Cookies'".
-                    await HttpContext.SignInAsync(
-                        AuthScheme, // Usamos nuestra constante "CookieAuth"
-                        new ClaimsPrincipal(claimsIdentity),
-                        authProperties);
-
-                    // Redirige al POS.
+                    await IniciarSesionAsync(usuario.Nombre, usuario.Rol, usuario.Id);
                     return RedirectForRole(usuario.Rol);
                 }
 
@@ -121,5 +103,25 @@ namespace POS_CAFFENIO.Controllers
             RolesSistema.Ventas => RedirectToAction("Index", "Productos"),
             _ => RedirectToAction("Index", "Ventas")
         };
+
+        private async Task IniciarSesionAsync(string nombre, string rol, int? usuarioId = null)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, nombre),
+                new Claim(ClaimTypes.Role, rol),
+            };
+
+            if (usuarioId.HasValue)
+            {
+                claims.Add(new Claim(ClaimTypes.NameIdentifier, usuarioId.Value.ToString()));
+            }
+
+            var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(AuthScheme, new ClaimsPrincipal(identidad), new AuthenticationProperties
+            {
+                IsPersistent = true,
+            });
+        }
     }
 }

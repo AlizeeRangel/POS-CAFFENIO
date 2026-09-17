@@ -171,7 +171,10 @@ namespace POS_CAFFENIO.Controllers
                 Fecha = DateTime.Now,
                 Total = detalles.Sum(d => d.Subtotal),
 
-                UsuarioId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value),
+                // Los clientes pueden comprar sin tener una cuenta; en ese caso la venta no se asocia a un empleado.
+                UsuarioId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var usuarioId)
+                    ? usuarioId
+                    : null,
                 // CAMBIO CRÍTICO: Asignar el método de pago recibido en lugar de "Efectivo" fijo.
                 MetodoDePago = metodoPago ?? "Efectivo",
             };
