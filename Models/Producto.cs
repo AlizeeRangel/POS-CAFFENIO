@@ -13,6 +13,7 @@ namespace POS_CAFFENIO.Models
         public string Nombre { get; set; }
 
         [Required(ErrorMessage = "El precio base es obligatorio")]
+        [Display(Name = "Precio Base")]
         [Column(TypeName = "decimal(10, 2)")]
         [Range(0.01, 99999999.99, ErrorMessage = "El precio debe ser mayor que cero")]
         public decimal PrecioBase { get; set; }
